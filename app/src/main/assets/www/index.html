@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Chaud Froid — Cache-cache GPS</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --glacial:#1F5FA8; --froid:#3E8FD8; --frisquet:#6FB7E8;
+    --tiede:#FFD23F; --chaud:#FFA02B; --tresChaud:#FF6B2B; --brule:#FF3B1F;
+    --encre:#1C1430; --papier:#FFF8EF;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:'Nunito',sans-serif;color:var(--encre);
+    background:var(--papier);overflow:hidden;
+    transition:background 1.2s ease;
+  }
+  .ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:24px;gap:18px}
+  .ecran.actif{display:flex}
+  h1{font-family:'Bungee',cursive;font-size:clamp(2.2rem,11vw,3.4rem);line-height:1.05;
+    color:var(--encre);text-shadow:3px 3px 0 var(--tiede)}
+  h2{font-family:'Bungee',cursive;font-size:1.4rem}
+  .mascotte{font-size:5rem;animation:flotte 2.6s ease-in-out infinite}
+  @keyframes flotte{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+  .sous{font-weight:600;font-size:1.05rem;max-width:320px;opacity:.85}
+  button{
+    font-family:'Bungee',cursive;font-size:1.15rem;color:var(--encre);
+    background:#fff;border:3px solid var(--encre);border-radius:20px;
+    padding:16px 26px;box-shadow:0 6px 0 var(--encre);cursor:pointer;
+    transition:transform .08s, box-shadow .08s;min-width:250px;
+  }
+  button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--encre)}
+  button.secondaire{font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;
+    box-shadow:0 4px 0 var(--encre);padding:10px 18px;min-width:0;border-radius:14px}
+  input{
+    font-family:'Nunito',monospace;font-weight:800;font-size:1.3rem;text-align:center;
+    text-transform:uppercase;letter-spacing:2px;border:3px solid var(--encre);
+    border-radius:16px;padding:12px;width:min(300px,80vw);background:#fff;
+  }
+  .code{
+    font-family:'Bungee',cursive;font-size:1.6rem;letter-spacing:3px;background:#fff;
+    border:3px dashed var(--encre);border-radius:16px;padding:14px 20px;user-select:all;
+  }
+  .etiquette{font-weight:800;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;opacity:.7}
+  /* Écran de recherche */
+  #emoji-temp{font-size:clamp(6rem,32vw,9rem);line-height:1;transition:transform .3s}
+  #msg-temp{font-family:'Bungee',cursive;font-size:clamp(1.6rem,8.5vw,2.6rem);color:#fff;
+    text-shadow:2px 2px 0 rgba(0,0,0,.35);line-height:1.1}
+  #tendance{font-weight:800;font-size:1.2rem;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  #distance{font-weight:800;color:#fff;opacity:.9;font-size:1rem;min-height:1.4em}
+  .brule-anim #emoji-temp{animation:tremble .15s infinite}
+  @keyframes tremble{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(3px,-2px) rotate(2deg)}
+    50%{transform:translate(-3px,2px) rotate(-2deg)}75%{transform:translate(2px,3px) rotate(1deg)}100%{transform:translate(0,0)}}
+  .gel-anim #emoji-temp{animation:grelotte 1.4s ease-in-out infinite}
+  @keyframes grelotte{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}
+    60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+  .particule{position:fixed;top:-10vh;font-size:1.6rem;pointer-events:none;animation:tombe linear forwards}
+  @keyframes tombe{to{transform:translateY(120vh) rotate(360deg)}}
+  .confetti{position:fixed;width:12px;height:18px;top:-5vh;pointer-events:none;animation:tombe linear forwards}
+  #alerte{font-weight:800;background:#fff;border:3px solid var(--encre);border-radius:14px;
+    padding:10px 16px;max-width:320px;display:none;font-size:.9rem}
+  @media (prefers-reduced-motion: reduce){
+    .mascotte,#emoji-temp,.particule,.confetti{animation:none !important}
+    body{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ACCUEIL -->
+<section id="accueil" class="ecran actif">
+  <div class="mascotte">🕵️‍♀️</div>
+  <h1>CHAUD<br>FROID</h1>
+  <p class="sous">Le cache-cache GPS. Un joueur cache un trésor, l'autre le traque au flair… et au thermomètre ! 🌡️</p>
+  <button onclick="allerCacher()">🫣 Je cache</button>
+  <button onclick="montrer('rejoindre')">🔍 Je cherche</button>
+  <p id="alerte-accueil" class="sous" style="font-size:.8rem;opacity:.6">Astuce : autorise la localisation quand ton téléphone le demande, sinon je cherche à l'aveugle 🙈</p>
+</section>
+
+<!-- CACHER -->
+<section id="cacher" class="ecran">
+  <div class="mascotte">📦</div>
+  <h2>Planque le trésor</h2>
+  <p class="sous">Va te poster à l'endroit secret (un banc, un arbre, ton frigo…), puis appuie sur le bouton.</p>
+  <div id="alerte"></div>
+  <button id="btn-cacher" onclick="cacherIci()">📍 Cacher le trésor ici</button>
+  <button class="secondaire" onclick="montrer('accueil')">← Retour</button>
+</section>
+
+<!-- CODE GÉNÉRÉ -->
+<section id="code-ecran" class="ecran">
+  <div class="mascotte">🤫</div>
+  <h2>Trésor caché !</h2>
+  <p class="sous">Donne ce code secret au chercheur (ou passe-lui ce téléphone) :</p>
+  <div class="code" id="code-affiche">------</div>
+  <p class="etiquette" id="precision-info"></p>
+  <button onclick="chercherMemeTel()">🔍 Chercher sur ce téléphone</button>
+  <button class="secondaire" onclick="partagerCode()">📤 Partager le code</button>
+  <button class="secondaire" onclick="montrer('accueil')">🏠 Accueil</button>
+</section>
+
+<!-- REJOINDRE -->
+<section id="rejoindre" class="ecran">
+  <div class="mascotte">🧭</div>
+  <h2>Entre le code secret</h2>
+  <input id="code-entree" placeholder="EX: TRZ4K2" maxlength="12" autocomplete="off">
+  <div id="alerte-rejoindre" style="font-weight:800;display:none"></div>
+  <button onclick="rejoindre()">C'est parti ! 🚀</button>
+  <button class="secondaire" onclick="montrer('accueil')">← Retour</button>
+</section>
+
+<!-- CHASSE -->
+<section id="chasse" class="ecran">
+  <div id="emoji-temp">🛰️</div>
+  <div id="msg-temp">Recherche du signal…</div>
+  <div id="tendance"></div>
+  <div id="distance"></div>
+  <button class="secondaire" id="btn-triche" onclick="basculerTriche()">👀 Mode tricheur : OFF</button>
+  <button class="secondaire" onclick="abandonner()">🏳️ J'abandonne</button>
+</section>
+
+<!-- VICTOIRE -->
+<section id="victoire" class="ecran">
+  <div class="mascotte">🏆</div>
+  <h1>TROUVÉ !</h1>
+  <p class="sous" id="stats-victoire"></p>
+  <button onclick="location.reload()">🔁 Rejouer</button>
+</section>
+
+<script>
+// ---------- Navigation ----------
+function montrer(id){
+  document.querySelectorAll('.ecran').forEach(e=>e.classList.remove('actif'));
+  document.getElementById(id).classList.add('actif');
+  if(id!=='chasse'){document.body.style.background='var(--papier)';}
+}
+
+// ---------- État ----------
+let cible=null, watchId=null, distPrec=null, debutChasse=0, nbLectures=0, triche=false, gagne=false;
+let dernierePosCachee=null;
+
+// ---------- Encodage du code (lat/lng -> base36) ----------
+function encoder(lat,lng){
+  const la=Math.round((lat+90)*1e5), lo=Math.round((lng+180)*1e5);
+  return (la.toString(36)+'-'+lo.toString(36)).toUpperCase();
+}
+function decoder(code){
+  try{
+    const [a,b]=code.trim().toLowerCase().split('-');
+    const lat=parseInt(a,36)/1e5-90, lng=parseInt(b,36)/1e5-180;
+    if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
+    return {lat,lng};
+  }catch(e){return null}
+}
+
+// ---------- Distance (haversine) ----------
+function distanceM(a,b){
+  const R=6371000, r=Math.PI/180;
+  const dLat=(b.lat-a.lat)*r, dLng=(b.lng-a.lng)*r;
+  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+
+// ---------- Cacher ----------
+function allerCacher(){ montrer('cacher'); }
+function cacherIci(){
+  const btn=document.getElementById('btn-cacher');
+  const alerte=document.getElementById('alerte');
+  btn.textContent='🛰️ Je vise le satellite…'; btn.disabled=true; alerte.style.display='none';
+  if(!navigator.geolocation){ erreurGeo({code:0}); return; }
+  navigator.geolocation.getCurrentPosition(pos=>{
+    btn.textContent='📍 Cacher le trésor ici'; btn.disabled=false;
+    dernierePosCachee={lat:pos.coords.latitude,lng:pos.coords.longitude};
+    document.getElementById('code-affiche').textContent=encoder(dernierePosCachee.lat,dernierePosCachee.lng);
+    document.getElementById('precision-info').textContent='Précision GPS : ±'+Math.round(pos.coords.accuracy)+' m';
+    montrer('code-ecran');
+  }, erreurGeo, {enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  function erreurGeo(err){
+    btn.textContent='📍 Cacher le trésor ici'; btn.disabled=false;
+    alerte.style.display='block';
+    alerte.textContent = err.code===1
+      ? '🙅 Localisation refusée ! Autorise-la dans les réglages du navigateur, sinon le trésor restera dans ta poche.'
+      : '📡 Pas de signal GPS… Sors dehors, agite le téléphone vers le ciel (ça ne sert à rien mais c\'est drôle), et réessaie.';
+  }
+}
+function partagerCode(){
+  const code=document.getElementById('code-affiche').textContent;
+  const texte='🕵️ Cache-cache GPS ! Trouve mon trésor avec ce code : '+code;
+  if(navigator.share){ navigator.share({text:texte}).catch(()=>{}); }
+  else{ navigator.clipboard?.writeText(texte); alert('Code copié ! 📋'); }
+}
+function chercherMemeTel(){
+  cible=dernierePosCachee;
+  lancerChasse();
+}
+
+// ---------- Rejoindre ----------
+function rejoindre(){
+  const val=document.getElementById('code-entree').value;
+  const pt=decoder(val);
+  const alerte=document.getElementById('alerte-rejoindre');
+  if(!pt){ alerte.style.display='block'; alerte.textContent='🤨 Ce code sent le poisson pourri. Vérifie-le !'; return; }
+  cible=pt; lancerChasse();
+}
+
+// ---------- Chasse ----------
+const NIVEAUX=[
+  {max:8,   msg:'TU BRÛLES !!!', emoji:'🔥', bg:'#FF3B1F', classe:'brule-anim', part:'🔥'},
+  {max:20,  msg:'Très chaud !',  emoji:'🥵', bg:'#FF6B2B', classe:'brule-anim', part:'✨'},
+  {max:40,  msg:'Chaud !',       emoji:'☀️', bg:'#FFA02B', classe:'', part:''},
+  {max:80,  msg:'Tiède…',        emoji:'🌤️', bg:'#FFD23F', classe:'', part:''},
+  {max:150, msg:'Frisquet',      emoji:'🧥', bg:'#6FB7E8', classe:'', part:''},
+  {max:300, msg:'Froid !',       emoji:'🧊', bg:'#3E8FD8', classe:'gel-anim', part:'❄️'},
+  {max:1e9, msg:'GLACIAL 🧣',    emoji:'🥶', bg:'#1F5FA8', classe:'gel-anim', part:'❄️'},
+];
+function lancerChasse(){
+  montrer('chasse'); gagne=false; distPrec=null; nbLectures=0; debutChasse=Date.now();
+  if(!navigator.geolocation){ majMsg('😵','Pas de GPS sur cet appareil…','#888'); return; }
+  if(watchId!==null) navigator.geolocation.clearWatch(watchId);
+  watchId=navigator.geolocation.watchPosition(surPosition, err=>{
+    majMsg('🙈', err.code===1?'Localisation refusée !':'Signal perdu…','#555');
+    document.getElementById('distance').textContent= err.code===1
+      ? 'Autorise la localisation puis relance le jeu'
+      : 'Éloigne-toi des bâtiments 📡';
+  }, {enableHighAccuracy:true,timeout:10000,maximumAge:1000});
+}
+function surPosition(pos){
+  if(gagne||!cible) return;
+  nbLectures++;
+  const ici={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  const d=distanceM(ici,cible);
+  // Victoire (avec marge selon précision GPS)
+  if(d < Math.max(6, Math.min(12, pos.coords.accuracy*0.6))){ victoire(); return; }
+  const niv=NIVEAUX.find(n=>d<=n.max);
+  document.body.style.background=niv.bg;
+  const chasse=document.getElementById('chasse');
+  chasse.className='ecran actif '+niv.classe;
+  document.getElementById('emoji-temp').textContent=niv.emoji;
+  document.getElementById('msg-temp').textContent=niv.msg;
+  // Tendance
+  const t=document.getElementById('tendance');
+  if(distPrec!==null && Math.abs(d-distPrec)>2){
+    t.textContent = d<distPrec ? '↗ Ça chauffe !' : '↘ Ça refroidit…';
+  }
+  distPrec=d;
+  // Mode tricheur
+  document.getElementById('distance').textContent = triche ? '🤫 '+Math.round(d)+' m' : '';
+  // Vibration quand ça brûle
+  if(d<20 && navigator.vibrate) navigator.vibrate(d<8?[100,50,100]:[60]);
+  // Particules
+  if(niv.part && Math.random()<0.5) particule(niv.part);
+}
+function majMsg(emoji,msg,bg){
+  document.getElementById('emoji-temp').textContent=emoji;
+  document.getElementById('msg-temp').textContent=msg;
+  document.body.style.background=bg;
+}
+function basculerTriche(){
+  triche=!triche;
+  document.getElementById('btn-triche').textContent='👀 Mode tricheur : '+(triche?'ON':'OFF');
+  if(!triche) document.getElementById('distance').textContent='';
+}
+function abandonner(){
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  montrer('accueil');
+}
+
+// ---------- Victoire ----------
+function victoire(){
+  gagne=true;
+  if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  const sec=Math.round((Date.now()-debutChasse)/1000);
+  const min=Math.floor(sec/60);
+  document.getElementById('stats-victoire').textContent=
+    'Trésor déniché en '+(min>0?min+' min ':'')+(sec%60)+' s ! Ton flair est légendaire 🐕‍🦺';
+  document.body.style.background='#FFD23F';
+  montrer('victoire');
+  if(navigator.vibrate) navigator.vibrate([200,80,200,80,400]);
+  for(let i=0;i<60;i++) setTimeout(()=>confetti(),i*40);
+}
+function confetti(){
+  const c=document.createElement('div');
+  c.className='confetti';
+  c.style.left=Math.random()*100+'vw';
+  c.style.background=['#FF3B1F','#FFA02B','#FFD23F','#3E8FD8','#1C1430'][Math.floor(Math.random()*5)];
+  c.style.animationDuration=(1.8+Math.random()*1.6)+'s';
+  c.style.borderRadius=Math.random()<.5?'50%':'2px';
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(),4000);
+}
+function particule(em){
+  const p=document.createElement('div');
+  p.className='particule'; p.textContent=em;
+  p.style.left=Math.random()*100+'vw';
+  p.style.animationDuration=(2+Math.random()*2)+'s';
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),4500);
+}
+</script>
+</body>
+</html>
