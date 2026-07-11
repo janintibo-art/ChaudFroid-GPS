@@ -85,10 +85,20 @@
   .confetti{position:fixed;width:12px;height:18px;top:-5vh;pointer-events:none;animation:tombe linear forwards}
   #alerte{font-weight:800;background:#fff;border:3px solid var(--encre);border-radius:14px;
     padding:10px 16px;max-width:320px;display:none;font-size:.9rem}
-  .liste-histo{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto}
+  .liste-histo{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;max-height:42vh;overflow-y:auto}
   .item-histo{background:#fff;border:3px solid var(--encre);border-radius:14px;padding:10px 14px;
     text-align:left;font-weight:700;font-size:.85rem;box-shadow:0 3px 0 var(--encre)}
   .item-histo .d{font-family:'Bungee',cursive;font-size:.95rem}
+  .carte-diff.verrouille{opacity:.42;cursor:default}
+  .carte-diff .req{font-size:.72rem;opacity:.7;display:block;margin-top:3px;font-style:italic}
+  .carte-diff .coche{float:right;font-size:1.1rem}
+  textarea#coller-resultat{
+    font-family:'Nunito',sans-serif;font-weight:700;font-size:.82rem;border:3px solid var(--encre);
+    border-radius:14px;padding:10px;width:min(320px,85vw);min-height:64px;background:#fff;resize:vertical;
+  }
+  #bloc-boussole{display:none;flex-direction:column;align-items:center;gap:2px}
+  #fleche-boussole{font-size:2.3rem;display:inline-block;transition:transform .25s ease}
+  #label-boussole{color:#fff;font-weight:800;font-size:.72rem;opacity:.85}
   @media (prefers-reduced-motion: reduce){
     .mascotte,#emoji-temp,.particule,.confetti{animation:none !important}
     body{transition:none}
@@ -104,7 +114,11 @@
   <p class="sous">Le cache-cache GPS. Un joueur cache un trésor, l'autre le traque au flair… et au thermomètre ! 🌡️</p>
   <button onclick="montrer('cacher-config')">🫣 Je cache</button>
   <button onclick="montrer('rejoindre')">🔍 Je cherche</button>
-  <button class="secondaire" onclick="ouvrirHistorique()">📜 Historique</button>
+  <div class="rangee">
+    <button class="secondaire" onclick="ouvrirThemes()">🎨 Thèmes</button>
+    <button class="secondaire" onclick="ouvrirClassement()">🏆 Classement</button>
+    <button class="secondaire" onclick="ouvrirHistorique()">📜 Historique</button>
+  </div>
 </section>
 
 <!-- CONFIG CACHE : nombre de trésors + difficulté -->
@@ -157,6 +171,10 @@
   <div class="mascotte">🧭</div>
   <h2>Entre le code secret</h2>
   <input id="code-entree" placeholder="EX: 2N-A1B2-C3D4_E5F6-G7H8" maxlength="60" autocomplete="off">
+  <input id="nom-equipe" placeholder="🏳️ Nom d'équipe (optionnel)" maxlength="24" autocomplete="off">
+  <p class="etiquette" style="max-width:300px;font-weight:600;text-transform:none;letter-spacing:0;opacity:.65">
+    Renseigne un nom d'équipe pour comparer ton temps aux autres (partage manuel, sans connexion).
+  </p>
   <div id="alerte-rejoindre" style="font-weight:800;display:none"></div>
   <button onclick="rejoindre()">C'est parti ! 🚀</button>
   <button class="secondaire" onclick="montrer('accueil')">← Retour</button>
@@ -169,9 +187,14 @@
   <div id="msg-temp">Recherche du signal…</div>
   <div id="tendance"></div>
   <div id="distance"></div>
+  <div id="bloc-boussole">
+    <div id="fleche-boussole">⬆️</div>
+    <div id="label-boussole">Direction approximative</div>
+  </div>
   <div class="rangee">
     <button class="mini" id="btn-triche" onclick="basculerTriche()">👀 Mètres : OFF</button>
     <button class="mini" id="btn-son" onclick="basculerSon()">🔊 Son : ON</button>
+    <button class="mini" id="btn-boussole" onclick="basculerBoussole()">🧭 Boussole : OFF</button>
   </div>
   <button class="secondaire" onclick="abandonner()">🏳️ Abandonner</button>
 </section>
@@ -189,8 +212,32 @@
   <div class="mascotte">🏆</div>
   <h1>GAGNÉ !</h1>
   <p class="sous" id="stats-victoire"></p>
+  <button id="btn-partage-equipe" style="display:none" onclick="partagerResultatEquipe()">📤 Partager le résultat d'équipe</button>
   <button onclick="location.reload()">🔁 Rejouer</button>
-  <button class="secondaire" onclick="ouvrirHistorique()">📜 Historique</button>
+  <div class="rangee">
+    <button class="secondaire" onclick="ouvrirClassement()">🏆 Classement</button>
+    <button class="secondaire" onclick="ouvrirHistorique()">📜 Historique</button>
+  </div>
+</section>
+
+<!-- THÈMES -->
+<section id="themes" class="ecran">
+  <div class="mascotte">🎨</div>
+  <h2>Thèmes du thermomètre</h2>
+  <p class="sous">Trouve des trésors pour débloquer de nouveaux styles !</p>
+  <div class="rangee" style="flex-direction:column;align-items:center" id="liste-themes"></div>
+  <button onclick="montrer('accueil')">🏠 Accueil</button>
+</section>
+
+<!-- CLASSEMENT ÉQUIPE -->
+<section id="classement" class="ecran">
+  <div class="mascotte">🏆</div>
+  <h2>Classement d'équipes</h2>
+  <p class="sous" style="font-size:.85rem">Chaque équipe partage son résultat après sa chasse ; colle-le ici pour construire le classement (aucune connexion nécessaire).</p>
+  <div class="liste-histo" id="liste-classement"></div>
+  <textarea id="coller-resultat" placeholder="Colle ici un résultat reçu (CFR1-...)"></textarea>
+  <button class="secondaire" onclick="importerResultats()">➕ Ajouter le résultat</button>
+  <button onclick="montrer('accueil')">🏠 Accueil</button>
 </section>
 
 <!-- HISTORIQUE -->
@@ -210,12 +257,83 @@ let cible=null, pointsChasse=[], indexChasse=0, difficulteChasse='N';
 let watchId=null, distPrec=null, debutTresor=0, debutPartie=0, tempsTresors=[], gagne=false;
 let triche=false, son=true, audioCtx=null, dernierBeep=0, intervalActuel=800, freqActuelle=700;
 let bipTimer=null;
+let themeActuel='classique', statsJoueur={totalTresors:0, difficultesGagnees:[]};
+let boussoleActive=false, capActuel=null, dernierePosition=null, _gestBoussole=null;
+let equipeActuelle='', partieIdActuel=null, dernierTempsTotalSec=0;
+
+// ================= Thèmes déblocables =================
+const THEMES={
+  classique:{ nom:'🔥 Classique', unlock:s=>true, requis:'', victoire:'🏆',
+    zones:[
+      {msg:'TU BRÛLES !!!', emoji:'🔥', part:'🔥'},
+      {msg:'Très chaud !', emoji:'🥵', part:'✨'},
+      {msg:'Chaud !', emoji:'☀️', part:''},
+      {msg:'Tiède…', emoji:'🌤️', part:''},
+      {msg:'Frisquet', emoji:'🧥', part:''},
+      {msg:'Froid !', emoji:'🧊', part:'❄️'},
+      {msg:'GLACIAL 🥶', emoji:'🥶', part:'❄️'},
+    ]},
+  pirate:{ nom:'🏴‍☠️ Pirate', unlock:s=>s.totalTresors>=3, requis:'Trouver 3 trésors', victoire:'🏴‍☠️',
+    zones:[
+      {msg:'ÇA CHAUFFE, MOUSSAILLON !', emoji:'🏴‍☠️', part:'💰'},
+      {msg:'Le trésor est proche !', emoji:'🦜', part:'✨'},
+      {msg:'Bonne piste, capitaine', emoji:'⚓', part:''},
+      {msg:"Tiède comme l'océan", emoji:'🗺️', part:''},
+      {msg:'Petite brise fraîche', emoji:'🌊', part:''},
+      {msg:'Froid comme le fond marin', emoji:'🧊', part:'❄️'},
+      {msg:'GLACIAL, MILLE SABORDS', emoji:'🥶', part:'❄️'},
+    ]},
+  zombie:{ nom:'🧟 Zombie', unlock:s=>s.totalTresors>=8, requis:'Trouver 8 trésors', victoire:'🧟',
+    zones:[
+      {msg:'ILS SONT TOUT PRÈS !!!', emoji:'🧟', part:'🩸'},
+      {msg:'Ça grogne fort !', emoji:'😱', part:'💀'},
+      {msg:'Présence détectée', emoji:'🌫️', part:''},
+      {msg:'Calme plat…', emoji:'🏚️', part:''},
+      {msg:'Zone tranquille', emoji:'🌲', part:''},
+      {msg:"Rien à l'horizon", emoji:'🧊', part:'❄️'},
+      {msg:'ZONE MORTE (au sens propre)', emoji:'🥶', part:'❄️'},
+    ]},
+  espace:{ nom:'👽 Espace', unlock:s=>s.difficultesGagnees.includes('D'), requis:'Gagner une chasse en difficile', victoire:'🛸',
+    zones:[
+      {msg:'CONTACT IMMINENT !!!', emoji:'🛸', part:'✨'},
+      {msg:'Signal très fort', emoji:'👽', part:'🌟'},
+      {msg:'Signal capté', emoji:'📡', part:''},
+      {msg:'Interférences…', emoji:'🌌', part:''},
+      {msg:'Signal faible', emoji:'🪐', part:''},
+      {msg:'Silence radio', emoji:'🧊', part:'❄️'},
+      {msg:'VIDE INTERSIDÉRAL', emoji:'🥶', part:'❄️'},
+    ]},
+};
+function chargerStats(){
+  try{ statsJoueur=JSON.parse(localStorage.getItem('cf_stats')||'{"totalTresors":0,"difficultesGagnees":[]}'); }catch(e){}
+}
+function sauverStats(){
+  try{ localStorage.setItem('cf_stats', JSON.stringify(statsJoueur)); }catch(e){}
+}
+function chargerTheme(){
+  try{ themeActuel=localStorage.getItem('cf_theme')||'classique'; }catch(e){}
+  if(!THEMES[themeActuel]) themeActuel='classique';
+}
+function ouvrirThemes(){
+  const cont=document.getElementById('liste-themes'); cont.innerHTML='';
+  Object.keys(THEMES).forEach(id=>{
+    const t=THEMES[id];
+    const debloque=t.unlock(statsJoueur);
+    const div=document.createElement('div');
+    div.className='carte-diff'+(id===themeActuel?' actif':'')+(!debloque?' verrouille':'');
+    div.innerHTML='<b>'+t.nom+(id===themeActuel?'<span class="coche">✓</span>':'')+'</b>'+
+      (debloque?'<span>Appuie pour sélectionner</span>':'<span class="req">🔒 '+t.requis+'</span>');
+    if(debloque) div.onclick=()=>{ themeActuel=id; try{localStorage.setItem('cf_theme',id);}catch(e){} ouvrirThemes(); };
+    cont.appendChild(div);
+  });
+  montrer('themes');
+}
 
 // ================= Navigation =================
 function montrer(id){
   document.querySelectorAll('.ecran').forEach(e=>e.classList.remove('actif'));
   document.getElementById(id).classList.add('actif');
-  if(id!=='chasse'){ document.body.style.background='var(--papier)'; arreterBip(); }
+  if(id!=='chasse'){ document.body.style.background='var(--papier)'; arreterBip(); desactiverCapteurs(); }
 }
 
 // ================= Encodage multi-trésors =================
@@ -326,7 +444,9 @@ function partagerCode(){
   else{ navigator.clipboard?.writeText(texte); alert('Code copié ! 📋'); }
 }
 function chercherMemeTel(){
-  demarrerChasse(pointsACacher, difficulteChoisie);
+  equipeActuelle='';
+  const codeTexte=document.getElementById('code-affiche').textContent;
+  demarrerChasse(pointsACacher, difficulteChoisie, codeTexte);
 }
 
 // ================= Rejoindre =================
@@ -335,7 +455,8 @@ function rejoindre(){
   const data=decoderPartie(val);
   const alerte=document.getElementById('alerte-rejoindre');
   if(!data){ alerte.style.display='block'; alerte.textContent='🤨 Ce code sent le poisson pourri. Vérifie-le !'; return; }
-  demarrerChasse(data.points, data.difficulte);
+  equipeActuelle=document.getElementById('nom-equipe').value.trim();
+  demarrerChasse(data.points, data.difficulte, val.trim());
 }
 
 // ================= Sons =================
@@ -369,20 +490,18 @@ function basculerSon(){
 }
 
 // ================= Difficulté -> zones =================
-function getNiveaux(diff){
+function getZones(diff){
   const base=[8,20,40,80,150,300];
   const mult = diff==='F' ? 1.6 : diff==='D' ? 0.55 : 1;
   const seuils = base.map(v=>v*mult);
-  const infos=[
-    {msg:'TU BRÛLES !!!', emoji:'🔥', bg:'#FF3B1F', classe:'brule-anim', part:'🔥'},
-    {msg:'Très chaud !',  emoji:'🥵', bg:'#FF6B2B', classe:'brule-anim', part:'✨'},
-    {msg:'Chaud !',       emoji:'☀️', bg:'#FFA02B', classe:'', part:''},
-    {msg:'Tiède…',        emoji:'🌤️', bg:'#FFD23F', classe:'', part:''},
-    {msg:'Frisquet',      emoji:'🧥', bg:'#6FB7E8', classe:'', part:''},
-    {msg:'Froid !',       emoji:'🧊', bg:'#3E8FD8', classe:'gel-anim', part:'❄️'},
-    {msg:'GLACIAL 🥶',    emoji:'🥶', bg:'#1F5FA8', classe:'gel-anim', part:'❄️'},
-  ];
-  return infos.map((info,i)=>({...info, max: i<seuils.length?seuils[i]:1e9}));
+  const couleurs=['#FF3B1F','#FF6B2B','#FFA02B','#FFD23F','#6FB7E8','#3E8FD8','#1F5FA8'];
+  const classes=['brule-anim','brule-anim','','','','gel-anim','gel-anim'];
+  const theme = THEMES[themeActuel] || THEMES.classique;
+  return theme.zones.map((z,i)=>({
+    max: i<seuils.length?seuils[i]:1e9,
+    bg: couleurs[i], classe: classes[i],
+    msg: z.msg, emoji: z.emoji, part: z.part
+  }));
 }
 function rayonVictoire(accuracy,diff){
   const base=Math.max(6,Math.min(12,accuracy*0.6));
@@ -392,20 +511,25 @@ function rayonVictoire(accuracy,diff){
 }
 
 // ================= Chasse =================
-function demarrerChasse(points,diff){
+function demarrerChasse(points,diff,codeTexte){
   pointsChasse=points; indexChasse=0; difficulteChasse=diff;
   tempsTresors=[]; debutPartie=Date.now();
+  partieIdActuel = codeTexte ? hashCode(codeTexte) : partieIdActuel;
   initAudio();
   // Configure l'UI selon la difficulté
   const btnTriche=document.getElementById('btn-triche');
-  if(diff==='F'){ triche=true; btnTriche.style.display='none'; }
-  else if(diff==='D'){ triche=false; btnTriche.style.display='none'; }
-  else{ triche=false; btnTriche.style.display='inline-block'; btnTriche.textContent='👀 Mètres : OFF'; }
+  const btnBoussole=document.getElementById('btn-boussole');
+  if(diff==='F'){ triche=true; btnTriche.style.display='none'; btnBoussole.style.display='inline-block'; }
+  else if(diff==='D'){ triche=false; btnTriche.style.display='none'; btnBoussole.style.display='none'; }
+  else{ triche=false; btnTriche.style.display='inline-block'; btnTriche.textContent='👀 Mètres : OFF'; btnBoussole.style.display='inline-block'; }
   demarrerEtapeChasse();
 }
 function demarrerEtapeChasse(){
   cible=pointsChasse[indexChasse];
-  gagne=false; distPrec=null; debutTresor=Date.now();
+  gagne=false; distPrec=null; debutTresor=Date.now(); dernierePosition=null;
+  boussoleActive=false; desactiverCapteurs();
+  document.getElementById('btn-boussole').textContent='🧭 Boussole : OFF';
+  document.getElementById('bloc-boussole').style.display='none';
   document.getElementById('badge-chasse').textContent =
     pointsChasse.length>1 ? 'Trésor '+(indexChasse+1)+' / '+pointsChasse.length : 'En chasse';
   montrer('chasse');
@@ -422,11 +546,12 @@ function demarrerEtapeChasse(){
 function surPosition(pos){
   if(gagne||!cible) return;
   const ici={lat:pos.coords.latitude,lng:pos.coords.longitude};
+  dernierePosition=ici;
   const d=distanceM(ici,cible);
 
   if(d < rayonVictoire(pos.coords.accuracy, difficulteChasse)){ tresorTrouve(); return; }
 
-  const niveaux=getNiveaux(difficulteChasse);
+  const niveaux=getZones(difficulteChasse);
   const niv=niveaux.find(n=>d<=n.max);
   document.body.style.background=niv.bg;
   const chasse=document.getElementById('chasse');
@@ -450,6 +575,69 @@ function surPosition(pos){
 
   if(d<20 && navigator.vibrate) navigator.vibrate(d<8?[100,50,100]:[60]);
   if(niv.part && Math.random()<0.5) particule(niv.part);
+
+  majFleche();
+}
+
+// ================= Boussole =================
+function bearing(a,b){
+  const toRad=x=>x*Math.PI/180, toDeg=x=>x*180/Math.PI;
+  const y=Math.sin(toRad(b.lng-a.lng))*Math.cos(toRad(b.lat));
+  const x=Math.cos(toRad(a.lat))*Math.sin(toRad(b.lat)) - Math.sin(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.cos(toRad(b.lng-a.lng));
+  return (toDeg(Math.atan2(y,x))+360)%360;
+}
+function surOrientation(e){
+  let cap=null;
+  if(typeof e.webkitCompassHeading==='number'){ cap=e.webkitCompassHeading; }
+  else if(e.alpha!==null && e.alpha!==undefined){ cap=(360-e.alpha)%360; }
+  if(cap===null) return;
+  capActuel=cap;
+  const lbl=document.getElementById('label-boussole');
+  if(lbl && lbl.textContent==='Boussole indisponible sur cet appareil') lbl.textContent='Direction approximative';
+  majFleche();
+}
+function majFleche(){
+  if(!boussoleActive || capActuel===null || !dernierePosition || !cible) return;
+  const brg=bearing(dernierePosition, cible);
+  const angle=(brg - capActuel + 360)%360;
+  const fl=document.getElementById('fleche-boussole');
+  if(fl) fl.style.transform='rotate('+angle+'deg)';
+}
+function activerCapteurs(){
+  _gestBoussole=e=>surOrientation(e);
+  if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(state=>{
+      if(state==='granted'){
+        window.addEventListener('deviceorientationabsolute', _gestBoussole, true);
+        window.addEventListener('deviceorientation', _gestBoussole, true);
+      }else{
+        document.getElementById('label-boussole').textContent='Permission refusée';
+      }
+    }).catch(()=>{});
+  }else{
+    window.addEventListener('deviceorientationabsolute', _gestBoussole, true);
+    window.addEventListener('deviceorientation', _gestBoussole, true);
+  }
+  setTimeout(()=>{
+    if(boussoleActive && capActuel===null){
+      document.getElementById('label-boussole').textContent='Boussole indisponible sur cet appareil';
+    }
+  },2500);
+}
+function desactiverCapteurs(){
+  if(_gestBoussole){
+    window.removeEventListener('deviceorientationabsolute', _gestBoussole, true);
+    window.removeEventListener('deviceorientation', _gestBoussole, true);
+    _gestBoussole=null;
+  }
+  capActuel=null;
+}
+function basculerBoussole(){
+  boussoleActive=!boussoleActive;
+  document.getElementById('btn-boussole').textContent='🧭 Boussole : '+(boussoleActive?'ON':'OFF');
+  document.getElementById('bloc-boussole').style.display=boussoleActive?'flex':'none';
+  document.getElementById('label-boussole').textContent='Direction approximative';
+  if(boussoleActive){ capActuel=null; activerCapteurs(); } else { desactiverCapteurs(); }
 }
 function majMsg(emoji,msg,bg){
   document.getElementById('emoji-temp').textContent=emoji;
@@ -464,6 +652,7 @@ function basculerTriche(){
 function abandonner(){
   if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
   arreterBip();
+  desactiverCapteurs();
   montrer('accueil');
 }
 
@@ -472,6 +661,7 @@ function tresorTrouve(){
   gagne=true;
   if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
   arreterBip();
+  desactiverCapteurs();
   const sec=Math.round((Date.now()-debutTresor)/1000);
   tempsTresors.push(sec);
   if(navigator.vibrate) navigator.vibrate([150,60,150]);
@@ -495,6 +685,7 @@ function tresorSuivant(){
 // ================= Victoire finale =================
 function victoireFinale(){
   const totalSec=Math.round((Date.now()-debutPartie)/1000);
+  dernierTempsTotalSec=totalSec;
   const min=Math.floor(totalSec/60);
   const nomsDiff={F:'🟢 Facile',N:'🟡 Normal',D:'🔴 Difficile'};
   document.getElementById('stats-victoire').textContent =
@@ -503,6 +694,26 @@ function victoireFinale(){
     '\nTon flair est légendaire 🐕‍🦺';
   document.getElementById('stats-victoire').style.whiteSpace='pre-line';
   document.body.style.background='#FFD23F';
+
+  // Mascotte selon le thème
+  const theme=THEMES[themeActuel]||THEMES.classique;
+  const masc=document.querySelector('#victoire .mascotte');
+  if(masc) masc.textContent=theme.victoire||'🏆';
+
+  // Statistiques -> déblocage de thèmes
+  statsJoueur.totalTresors += pointsChasse.length;
+  if(!statsJoueur.difficultesGagnees.includes(difficulteChasse)) statsJoueur.difficultesGagnees.push(difficulteChasse);
+  sauverStats();
+
+  // Résultat d'équipe
+  const btnPartage=document.getElementById('btn-partage-equipe');
+  if(equipeActuelle){
+    btnPartage.style.display='inline-block';
+    if(partieIdActuel) ajouterResultatClassement(partieIdActuel, equipeActuelle, totalSec);
+  }else{
+    btnPartage.style.display='none';
+  }
+
   montrer('victoire');
   if(navigator.vibrate) navigator.vibrate([200,80,200,80,400]);
   for(let i=0;i<60;i++) setTimeout(()=>confetti(),i*40);
@@ -560,7 +771,80 @@ function effacerHistorique(){
   ouvrirHistorique();
 }
 
+// ================= Classement d'équipe (partage manuel, sans serveur) =================
+let idClassementAffiche=null;
+function hashCode(str){
+  let h=5381;
+  for(let i=0;i<str.length;i++){ h=((h*33)^str.charCodeAt(i))>>>0; }
+  return h.toString(36).toUpperCase();
+}
+function escHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function formatTemps(sec){
+  const min=Math.floor(sec/60);
+  return (min>0?min+' min ':'')+(sec%60)+' s';
+}
+function ajouterResultatClassement(id, equipe, tempsSec){
+  let classement={};
+  try{ classement=JSON.parse(localStorage.getItem('cf_classement')||'{}'); }catch(e){}
+  if(!classement[id]) classement[id]=[];
+  classement[id].push({equipe, tempsSec, date:new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})});
+  classement[id].sort((a,b)=>a.tempsSec-b.tempsSec);
+  try{ localStorage.setItem('cf_classement', JSON.stringify(classement)); }catch(e){}
+}
+function genererResultatPartage(){
+  return 'CFR1~'+partieIdActuel+'~'+encodeURIComponent(equipeActuelle||'Équipe')+'~'+dernierTempsTotalSec;
+}
+function partagerResultatEquipe(){
+  const txt='🏆 Résultat Chaud Froid : '+(equipeActuelle||'Mon équipe')+' a fini en '+formatTemps(dernierTempsTotalSec)+' !\n'+genererResultatPartage();
+  if(navigator.share){ navigator.share({text:txt}).catch(()=>{}); }
+  else{ navigator.clipboard?.writeText(txt); alert('Résultat copié ! 📋'); }
+}
+function importerResultats(){
+  const zone=document.getElementById('coller-resultat');
+  const lignes=zone.value.split('\n').map(l=>l.trim()).filter(Boolean);
+  let dernierId=null, n=0;
+  lignes.forEach(l=>{
+    const m=l.match(/CFR1~([A-Z0-9]+)~([^~]+)~(\d+)/);
+    if(m){
+      const id=m[1], equipe=decodeURIComponent(m[2]), temps=parseInt(m[3],10);
+      ajouterResultatClassement(id, equipe, temps);
+      dernierId=id; n++;
+    }
+  });
+  if(n>0){ idClassementAffiche=dernierId; zone.value=''; }
+  else{ alert("Aucun résultat valide trouvé dans le texte collé 🤔"); }
+  afficherClassement();
+}
+function afficherClassement(){
+  const id=idClassementAffiche||partieIdActuel;
+  const cont=document.getElementById('liste-classement');
+  if(!id){
+    cont.innerHTML='<p class="sous">Termine une chasse en équipe (avec un nom d\'équipe) ou colle un résultat reçu pour voir un classement ici. 🏆</p>';
+    return;
+  }
+  let classement={};
+  try{ classement=JSON.parse(localStorage.getItem('cf_classement')||'{}'); }catch(e){}
+  const liste=classement[id]||[];
+  if(liste.length===0){
+    cont.innerHTML='<p class="sous">Pas encore de résultat pour cette partie.</p>';
+    return;
+  }
+  const medailles=['🥇','🥈','🥉'];
+  cont.innerHTML=liste.map((r,i)=>
+    '<div class="item-histo"><div class="d">'+(medailles[i]||('#'+(i+1)))+' '+escHtml(r.equipe)+'</div>'+
+    formatTemps(r.tempsSec)+' · '+r.date+'</div>'
+  ).join('');
+}
+function ouvrirClassement(){
+  afficherClassement();
+  montrer('classement');
+}
+
 // ================= Init =================
+chargerTheme();
+chargerStats();
 initChoixNombre();
 choisirDiff('N');
 </script>
