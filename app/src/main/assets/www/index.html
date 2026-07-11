@@ -20,7 +20,7 @@
     transition:background 1.2s ease;
   }
   .ecran{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
-    justify-content:center;text-align:center;padding:24px;gap:18px}
+    justify-content:center;text-align:center;padding:22px;gap:14px;overflow-y:auto}
   .ecran.actif{display:flex}
   h1{font-family:'Bungee',cursive;font-size:clamp(2.2rem,11vw,3.4rem);line-height:1.05;
     color:var(--encre);text-shadow:3px 3px 0 var(--tiede)}
@@ -35,23 +35,44 @@
     transition:transform .08s, box-shadow .08s;min-width:250px;
   }
   button:active{transform:translateY(5px);box-shadow:0 1px 0 var(--encre)}
+  button:disabled{opacity:.4;box-shadow:0 6px 0 #999;cursor:default}
   button.secondaire{font-family:'Nunito',sans-serif;font-weight:800;font-size:.95rem;
     box-shadow:0 4px 0 var(--encre);padding:10px 18px;min-width:0;border-radius:14px}
+  button.mini{font-family:'Nunito',sans-serif;font-weight:800;font-size:.8rem;
+    box-shadow:0 3px 0 var(--encre);padding:8px 14px;min-width:0;border-radius:12px}
   input{
-    font-family:'Nunito',monospace;font-weight:800;font-size:1.3rem;text-align:center;
+    font-family:'Nunito',monospace;font-weight:800;font-size:1.2rem;text-align:center;
     text-transform:uppercase;letter-spacing:2px;border:3px solid var(--encre);
     border-radius:16px;padding:12px;width:min(300px,80vw);background:#fff;
   }
   .code{
-    font-family:'Bungee',cursive;font-size:1.6rem;letter-spacing:3px;background:#fff;
-    border:3px dashed var(--encre);border-radius:16px;padding:14px 20px;user-select:all;
+    font-family:'Bungee',cursive;font-size:1.3rem;letter-spacing:2px;background:#fff;
+    border:3px dashed var(--encre);border-radius:16px;padding:14px 18px;user-select:all;
+    word-break:break-all;max-width:90vw;
   }
   .etiquette{font-weight:800;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;opacity:.7}
+  .rangee{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:340px}
+  .choix{
+    font-family:'Bungee',cursive;font-size:1.3rem;background:#fff;border:3px solid var(--encre);
+    border-radius:16px;padding:14px 0;box-shadow:0 5px 0 var(--encre);cursor:pointer;width:58px;
+  }
+  .choix.actif{background:var(--tiede)}
+  .carte-diff{
+    background:#fff;border:3px solid var(--encre);border-radius:18px;padding:14px 18px;
+    cursor:pointer;box-shadow:0 5px 0 var(--encre);width:min(300px,85vw);text-align:left;
+  }
+  .carte-diff.actif{background:var(--tiede)}
+  .carte-diff b{font-family:'Bungee',cursive;font-size:1.05rem;display:block;margin-bottom:2px}
+  .carte-diff span{font-size:.82rem;font-weight:600;opacity:.75}
+  .badge{
+    font-family:'Bungee',cursive;font-size:.85rem;background:#fff;border:3px solid var(--encre);
+    border-radius:999px;padding:6px 16px;box-shadow:0 3px 0 var(--encre);
+  }
   /* Écran de recherche */
-  #emoji-temp{font-size:clamp(6rem,32vw,9rem);line-height:1;transition:transform .3s}
-  #msg-temp{font-family:'Bungee',cursive;font-size:clamp(1.6rem,8.5vw,2.6rem);color:#fff;
+  #emoji-temp{font-size:clamp(5.5rem,30vw,8.5rem);line-height:1;transition:transform .3s}
+  #msg-temp{font-family:'Bungee',cursive;font-size:clamp(1.5rem,7.5vw,2.4rem);color:#fff;
     text-shadow:2px 2px 0 rgba(0,0,0,.35);line-height:1.1}
-  #tendance{font-weight:800;font-size:1.2rem;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.3)}
+  #tendance{font-weight:800;font-size:1.15rem;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.3);min-height:1.4em}
   #distance{font-weight:800;color:#fff;opacity:.9;font-size:1rem;min-height:1.4em}
   .brule-anim #emoji-temp{animation:tremble .15s infinite}
   @keyframes tremble{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(3px,-2px) rotate(2deg)}
@@ -64,6 +85,10 @@
   .confetti{position:fixed;width:12px;height:18px;top:-5vh;pointer-events:none;animation:tombe linear forwards}
   #alerte{font-weight:800;background:#fff;border:3px solid var(--encre);border-radius:14px;
     padding:10px 16px;max-width:320px;display:none;font-size:.9rem}
+  .liste-histo{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;max-height:50vh;overflow-y:auto}
+  .item-histo{background:#fff;border:3px solid var(--encre);border-radius:14px;padding:10px 14px;
+    text-align:left;font-weight:700;font-size:.85rem;box-shadow:0 3px 0 var(--encre)}
+  .item-histo .d{font-family:'Bungee',cursive;font-size:.95rem}
   @media (prefers-reduced-motion: reduce){
     .mascotte,#emoji-temp,.particule,.confetti{animation:none !important}
     body{transition:none}
@@ -77,28 +102,51 @@
   <div class="mascotte">🕵️‍♀️</div>
   <h1>CHAUD<br>FROID</h1>
   <p class="sous">Le cache-cache GPS. Un joueur cache un trésor, l'autre le traque au flair… et au thermomètre ! 🌡️</p>
-  <button onclick="allerCacher()">🫣 Je cache</button>
+  <button onclick="montrer('cacher-config')">🫣 Je cache</button>
   <button onclick="montrer('rejoindre')">🔍 Je cherche</button>
-  <p id="alerte-accueil" class="sous" style="font-size:.8rem;opacity:.6">Astuce : autorise la localisation quand ton téléphone le demande, sinon je cherche à l'aveugle 🙈</p>
+  <button class="secondaire" onclick="ouvrirHistorique()">📜 Historique</button>
 </section>
 
-<!-- CACHER -->
-<section id="cacher" class="ecran">
-  <div class="mascotte">📦</div>
-  <h2>Planque le trésor</h2>
-  <p class="sous">Va te poster à l'endroit secret (un banc, un arbre, ton frigo…), puis appuie sur le bouton.</p>
-  <div id="alerte"></div>
-  <button id="btn-cacher" onclick="cacherIci()">📍 Cacher le trésor ici</button>
+<!-- CONFIG CACHE : nombre de trésors + difficulté -->
+<section id="cacher-config" class="ecran">
+  <div class="mascotte">🎛️</div>
+  <h2>Réglages de la partie</h2>
+  <p class="etiquette">Combien de trésors ?</p>
+  <div class="rangee" id="choix-nombre"></div>
+  <p class="etiquette" style="margin-top:8px">Difficulté</p>
+  <div class="rangee" style="flex-direction:column;align-items:center">
+    <div class="carte-diff" data-diff="F" onclick="choisirDiff('F')">
+      <b>🟢 Facile</b><span>Distance en mètres toujours visible, zones larges</span>
+    </div>
+    <div class="carte-diff" data-diff="N" onclick="choisirDiff('N')">
+      <b>🟡 Normal</b><span>Thermomètre seul, mètres en option (triche)</span>
+    </div>
+    <div class="carte-diff" data-diff="D" onclick="choisirDiff('D')">
+      <b>🔴 Difficile</b><span>Aucun chiffre, zones très serrées, il faut du flair</span>
+    </div>
+  </div>
+  <button onclick="lancerConfigCache()">Suivant →</button>
   <button class="secondaire" onclick="montrer('accueil')">← Retour</button>
+</section>
+
+<!-- CACHER (boucle sur N trésors) -->
+<section id="cacher" class="ecran">
+  <div class="badge" id="badge-cache"></div>
+  <div class="mascotte">📦</div>
+  <h2 id="titre-cache">Planque le trésor</h2>
+  <p class="sous">Va te poster à l'endroit secret, puis appuie sur le bouton.</p>
+  <div id="alerte"></div>
+  <button id="btn-cacher" onclick="cacherIci()">📍 Cacher ce trésor ici</button>
+  <button class="secondaire" onclick="montrer('accueil')">← Annuler</button>
 </section>
 
 <!-- CODE GÉNÉRÉ -->
 <section id="code-ecran" class="ecran">
   <div class="mascotte">🤫</div>
-  <h2>Trésor caché !</h2>
-  <p class="sous">Donne ce code secret au chercheur (ou passe-lui ce téléphone) :</p>
+  <h2>Trésor(s) caché(s) !</h2>
+  <p class="sous" id="recap-cache"></p>
+  <p class="sous">Donne ce code secret au chercheur :</p>
   <div class="code" id="code-affiche">------</div>
-  <p class="etiquette" id="precision-info"></p>
   <button onclick="chercherMemeTel()">🔍 Chercher sur ce téléphone</button>
   <button class="secondaire" onclick="partagerCode()">📤 Partager le code</button>
   <button class="secondaire" onclick="montrer('accueil')">🏠 Accueil</button>
@@ -108,7 +156,7 @@
 <section id="rejoindre" class="ecran">
   <div class="mascotte">🧭</div>
   <h2>Entre le code secret</h2>
-  <input id="code-entree" placeholder="EX: TRZ4K2" maxlength="12" autocomplete="off">
+  <input id="code-entree" placeholder="EX: 2N-A1B2-C3D4_E5F6-G7H8" maxlength="60" autocomplete="off">
   <div id="alerte-rejoindre" style="font-weight:800;display:none"></div>
   <button onclick="rejoindre()">C'est parti ! 🚀</button>
   <button class="secondaire" onclick="montrer('accueil')">← Retour</button>
@@ -116,49 +164,94 @@
 
 <!-- CHASSE -->
 <section id="chasse" class="ecran">
+  <div class="badge" id="badge-chasse"></div>
   <div id="emoji-temp">🛰️</div>
   <div id="msg-temp">Recherche du signal…</div>
   <div id="tendance"></div>
   <div id="distance"></div>
-  <button class="secondaire" id="btn-triche" onclick="basculerTriche()">👀 Mode tricheur : OFF</button>
-  <button class="secondaire" onclick="abandonner()">🏳️ J'abandonne</button>
+  <div class="rangee">
+    <button class="mini" id="btn-triche" onclick="basculerTriche()">👀 Mètres : OFF</button>
+    <button class="mini" id="btn-son" onclick="basculerSon()">🔊 Son : ON</button>
+  </div>
+  <button class="secondaire" onclick="abandonner()">🏳️ Abandonner</button>
 </section>
 
-<!-- VICTOIRE -->
+<!-- ÉTAPE INTERMÉDIAIRE (trésor trouvé, pas le dernier) -->
+<section id="etape" class="ecran">
+  <div class="mascotte">🎉</div>
+  <h2 id="titre-etape">Trésor trouvé !</h2>
+  <p class="sous" id="temps-etape"></p>
+  <button onclick="tresorSuivant()">Trésor suivant →</button>
+</section>
+
+<!-- VICTOIRE FINALE -->
 <section id="victoire" class="ecran">
   <div class="mascotte">🏆</div>
-  <h1>TROUVÉ !</h1>
+  <h1>GAGNÉ !</h1>
   <p class="sous" id="stats-victoire"></p>
   <button onclick="location.reload()">🔁 Rejouer</button>
+  <button class="secondaire" onclick="ouvrirHistorique()">📜 Historique</button>
+</section>
+
+<!-- HISTORIQUE -->
+<section id="historique" class="ecran">
+  <div class="mascotte">📜</div>
+  <h2>Parties précédentes</h2>
+  <div class="liste-histo" id="liste-histo"></div>
+  <button class="secondaire" onclick="effacerHistorique()">🗑️ Effacer l'historique</button>
+  <button onclick="montrer('accueil')">🏠 Accueil</button>
 </section>
 
 <script>
-// ---------- Navigation ----------
+// ================= État global =================
+let difficulteChoisie='N', nbTresorsChoisi=1;
+let pointsACacher=[], indexCacheEnCours=0;
+let cible=null, pointsChasse=[], indexChasse=0, difficulteChasse='N';
+let watchId=null, distPrec=null, debutTresor=0, debutPartie=0, tempsTresors=[], gagne=false;
+let triche=false, son=true, audioCtx=null, dernierBeep=0, intervalActuel=800, freqActuelle=700;
+let bipTimer=null;
+
+// ================= Navigation =================
 function montrer(id){
   document.querySelectorAll('.ecran').forEach(e=>e.classList.remove('actif'));
   document.getElementById(id).classList.add('actif');
-  if(id!=='chasse'){document.body.style.background='var(--papier)';}
+  if(id!=='chasse'){ document.body.style.background='var(--papier)'; arreterBip(); }
 }
 
-// ---------- État ----------
-let cible=null, watchId=null, distPrec=null, debutChasse=0, nbLectures=0, triche=false, gagne=false;
-let dernierePosCachee=null;
-
-// ---------- Encodage du code (lat/lng -> base36) ----------
-function encoder(lat,lng){
+// ================= Encodage multi-trésors =================
+// point -> "LA-LO" (base36)
+function encoderPoint(lat,lng){
   const la=Math.round((lat+90)*1e5), lo=Math.round((lng+180)*1e5);
   return (la.toString(36)+'-'+lo.toString(36)).toUpperCase();
 }
-function decoder(code){
+function decoderPoint(txt){
+  const [a,b]=txt.split('-');
+  const lat=parseInt(a,36)/1e5-90, lng=parseInt(b,36)/1e5-180;
+  if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
+  return {lat,lng};
+}
+function encoderPartie(points,difficulte){
+  const pref = points.length.toString(36).toUpperCase()+difficulte;
+  const corps = points.map(p=>encoderPoint(p.lat,p.lng)).join('_');
+  return pref+'-'+corps;
+}
+function decoderPartie(code){
   try{
-    const [a,b]=code.trim().toLowerCase().split('-');
-    const lat=parseInt(a,36)/1e5-90, lng=parseInt(b,36)/1e5-180;
-    if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180) return null;
-    return {lat,lng};
-  }catch(e){return null}
+    code=code.trim().toUpperCase().replace(/\s+/g,'');
+    const i=code.indexOf('-');
+    if(i<1) return null;
+    const pref=code.slice(0,i), corps=code.slice(i+1);
+    const n=parseInt(pref[0],36), diff=pref[1];
+    if(!n||n<1||n>9||!['F','N','D'].includes(diff)) return null;
+    const morceaux=corps.split('_');
+    if(morceaux.length!==n) return null;
+    const points=morceaux.map(decoderPoint);
+    if(points.some(p=>!p)) return null;
+    return {points,difficulte:diff};
+  }catch(e){ return null; }
 }
 
-// ---------- Distance (haversine) ----------
+// ================= Distance =================
 function distanceM(a,b){
   const R=6371000, r=Math.PI/180;
   const dLat=(b.lat-a.lat)*r, dLng=(b.lng-a.lng)*r;
@@ -166,93 +259,196 @@ function distanceM(a,b){
   return 2*R*Math.asin(Math.sqrt(h));
 }
 
-// ---------- Cacher ----------
-function allerCacher(){ montrer('cacher'); }
+// ================= Config cache =================
+function initChoixNombre(){
+  const c=document.getElementById('choix-nombre'); c.innerHTML='';
+  for(let i=1;i<=5;i++){
+    const b=document.createElement('div');
+    b.className='choix'+(i===nbTresorsChoisi?' actif':'');
+    b.textContent=i;
+    b.onclick=()=>{ nbTresorsChoisi=i; initChoixNombre(); };
+    c.appendChild(b);
+  }
+}
+function choisirDiff(d){
+  difficulteChoisie=d;
+  document.querySelectorAll('.carte-diff').forEach(el=>el.classList.toggle('actif', el.dataset.diff===d));
+}
+function lancerConfigCache(){
+  pointsACacher=[]; indexCacheEnCours=0;
+  demarrerCacheEtape();
+}
+function demarrerCacheEtape(){
+  document.getElementById('badge-cache').textContent='Trésor '+(indexCacheEnCours+1)+' / '+nbTresorsChoisi;
+  document.getElementById('titre-cache').textContent = nbTresorsChoisi>1
+    ? 'Planque le trésor n°'+(indexCacheEnCours+1)
+    : 'Planque le trésor';
+  document.getElementById('alerte').style.display='none';
+  montrer('cacher');
+}
+
+// ================= Cacher =================
 function cacherIci(){
   const btn=document.getElementById('btn-cacher');
   const alerte=document.getElementById('alerte');
   btn.textContent='🛰️ Je vise le satellite…'; btn.disabled=true; alerte.style.display='none';
   if(!navigator.geolocation){ erreurGeo({code:0}); return; }
   navigator.geolocation.getCurrentPosition(pos=>{
-    btn.textContent='📍 Cacher le trésor ici'; btn.disabled=false;
-    dernierePosCachee={lat:pos.coords.latitude,lng:pos.coords.longitude};
-    document.getElementById('code-affiche').textContent=encoder(dernierePosCachee.lat,dernierePosCachee.lng);
-    document.getElementById('precision-info').textContent='Précision GPS : ±'+Math.round(pos.coords.accuracy)+' m';
-    montrer('code-ecran');
+    btn.textContent='📍 Cacher ce trésor ici'; btn.disabled=false;
+    pointsACacher.push({lat:pos.coords.latitude,lng:pos.coords.longitude});
+    indexCacheEnCours++;
+    if(indexCacheEnCours<nbTresorsChoisi){
+      demarrerCacheEtape();
+    }else{
+      finaliserCache();
+    }
   }, erreurGeo, {enableHighAccuracy:true,timeout:15000,maximumAge:0});
   function erreurGeo(err){
-    btn.textContent='📍 Cacher le trésor ici'; btn.disabled=false;
+    btn.textContent='📍 Cacher ce trésor ici'; btn.disabled=false;
     alerte.style.display='block';
     alerte.textContent = err.code===1
-      ? '🙅 Localisation refusée ! Autorise-la dans les réglages du navigateur, sinon le trésor restera dans ta poche.'
-      : '📡 Pas de signal GPS… Sors dehors, agite le téléphone vers le ciel (ça ne sert à rien mais c\'est drôle), et réessaie.';
+      ? '🙅 Localisation refusée ! Autorise-la dans les réglages, sinon le trésor reste dans ta poche.'
+      : '📡 Pas de signal GPS… Sors dehors et réessaie.';
   }
+}
+function finaliserCache(){
+  const code=encoderPartie(pointsACacher, difficulteChoisie);
+  document.getElementById('code-affiche').textContent=code;
+  const nomsDiff={F:'🟢 Facile',N:'🟡 Normal',D:'🔴 Difficile'};
+  document.getElementById('recap-cache').textContent=
+    pointsACacher.length+' trésor'+(pointsACacher.length>1?'s':'')+' caché'+(pointsACacher.length>1?'s':'')+' · '+nomsDiff[difficulteChoisie];
+  montrer('code-ecran');
 }
 function partagerCode(){
   const code=document.getElementById('code-affiche').textContent;
-  const texte='🕵️ Cache-cache GPS ! Trouve mon trésor avec ce code : '+code;
+  const texte='🕵️ Cache-cache GPS ! Trouve mon/mes trésor(s) avec ce code : '+code;
   if(navigator.share){ navigator.share({text:texte}).catch(()=>{}); }
   else{ navigator.clipboard?.writeText(texte); alert('Code copié ! 📋'); }
 }
 function chercherMemeTel(){
-  cible=dernierePosCachee;
-  lancerChasse();
+  demarrerChasse(pointsACacher, difficulteChoisie);
 }
 
-// ---------- Rejoindre ----------
+// ================= Rejoindre =================
 function rejoindre(){
   const val=document.getElementById('code-entree').value;
-  const pt=decoder(val);
+  const data=decoderPartie(val);
   const alerte=document.getElementById('alerte-rejoindre');
-  if(!pt){ alerte.style.display='block'; alerte.textContent='🤨 Ce code sent le poisson pourri. Vérifie-le !'; return; }
-  cible=pt; lancerChasse();
+  if(!data){ alerte.style.display='block'; alerte.textContent='🤨 Ce code sent le poisson pourri. Vérifie-le !'; return; }
+  demarrerChasse(data.points, data.difficulte);
 }
 
-// ---------- Chasse ----------
-const NIVEAUX=[
-  {max:8,   msg:'TU BRÛLES !!!', emoji:'🔥', bg:'#FF3B1F', classe:'brule-anim', part:'🔥'},
-  {max:20,  msg:'Très chaud !',  emoji:'🥵', bg:'#FF6B2B', classe:'brule-anim', part:'✨'},
-  {max:40,  msg:'Chaud !',       emoji:'☀️', bg:'#FFA02B', classe:'', part:''},
-  {max:80,  msg:'Tiède…',        emoji:'🌤️', bg:'#FFD23F', classe:'', part:''},
-  {max:150, msg:'Frisquet',      emoji:'🧥', bg:'#6FB7E8', classe:'', part:''},
-  {max:300, msg:'Froid !',       emoji:'🧊', bg:'#3E8FD8', classe:'gel-anim', part:'❄️'},
-  {max:1e9, msg:'GLACIAL 🧣',    emoji:'🥶', bg:'#1F5FA8', classe:'gel-anim', part:'❄️'},
-];
-function lancerChasse(){
-  montrer('chasse'); gagne=false; distPrec=null; nbLectures=0; debutChasse=Date.now();
+// ================= Sons =================
+function initAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  }
+}
+function beep(){
+  if(!son || !audioCtx) return;
+  try{
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.frequency.value=freqActuelle; o.type='sine';
+    g.gain.setValueAtTime(0.16, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.09);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime+0.09);
+  }catch(e){}
+}
+function demarrerBip(){
+  arreterBip();
+  bipTimer=setInterval(()=>{
+    const maintenant=Date.now();
+    if(maintenant-dernierBeep>=intervalActuel){ dernierBeep=maintenant; beep(); }
+  },80);
+}
+function arreterBip(){ if(bipTimer){ clearInterval(bipTimer); bipTimer=null; } }
+function basculerSon(){
+  son=!son;
+  document.getElementById('btn-son').textContent='🔊 Son : '+(son?'ON':'OFF');
+}
+
+// ================= Difficulté -> zones =================
+function getNiveaux(diff){
+  const base=[8,20,40,80,150,300];
+  const mult = diff==='F' ? 1.6 : diff==='D' ? 0.55 : 1;
+  const seuils = base.map(v=>v*mult);
+  const infos=[
+    {msg:'TU BRÛLES !!!', emoji:'🔥', bg:'#FF3B1F', classe:'brule-anim', part:'🔥'},
+    {msg:'Très chaud !',  emoji:'🥵', bg:'#FF6B2B', classe:'brule-anim', part:'✨'},
+    {msg:'Chaud !',       emoji:'☀️', bg:'#FFA02B', classe:'', part:''},
+    {msg:'Tiède…',        emoji:'🌤️', bg:'#FFD23F', classe:'', part:''},
+    {msg:'Frisquet',      emoji:'🧥', bg:'#6FB7E8', classe:'', part:''},
+    {msg:'Froid !',       emoji:'🧊', bg:'#3E8FD8', classe:'gel-anim', part:'❄️'},
+    {msg:'GLACIAL 🥶',    emoji:'🥶', bg:'#1F5FA8', classe:'gel-anim', part:'❄️'},
+  ];
+  return infos.map((info,i)=>({...info, max: i<seuils.length?seuils[i]:1e9}));
+}
+function rayonVictoire(accuracy,diff){
+  const base=Math.max(6,Math.min(12,accuracy*0.6));
+  if(diff==='F') return base*1.4;
+  if(diff==='D') return Math.max(4, base*0.7);
+  return base;
+}
+
+// ================= Chasse =================
+function demarrerChasse(points,diff){
+  pointsChasse=points; indexChasse=0; difficulteChasse=diff;
+  tempsTresors=[]; debutPartie=Date.now();
+  initAudio();
+  // Configure l'UI selon la difficulté
+  const btnTriche=document.getElementById('btn-triche');
+  if(diff==='F'){ triche=true; btnTriche.style.display='none'; }
+  else if(diff==='D'){ triche=false; btnTriche.style.display='none'; }
+  else{ triche=false; btnTriche.style.display='inline-block'; btnTriche.textContent='👀 Mètres : OFF'; }
+  demarrerEtapeChasse();
+}
+function demarrerEtapeChasse(){
+  cible=pointsChasse[indexChasse];
+  gagne=false; distPrec=null; debutTresor=Date.now();
+  document.getElementById('badge-chasse').textContent =
+    pointsChasse.length>1 ? 'Trésor '+(indexChasse+1)+' / '+pointsChasse.length : 'En chasse';
+  montrer('chasse');
+  demarrerBip();
   if(!navigator.geolocation){ majMsg('😵','Pas de GPS sur cet appareil…','#888'); return; }
   if(watchId!==null) navigator.geolocation.clearWatch(watchId);
   watchId=navigator.geolocation.watchPosition(surPosition, err=>{
     majMsg('🙈', err.code===1?'Localisation refusée !':'Signal perdu…','#555');
-    document.getElementById('distance').textContent= err.code===1
+    document.getElementById('distance').textContent = err.code===1
       ? 'Autorise la localisation puis relance le jeu'
       : 'Éloigne-toi des bâtiments 📡';
   }, {enableHighAccuracy:true,timeout:10000,maximumAge:1000});
 }
 function surPosition(pos){
   if(gagne||!cible) return;
-  nbLectures++;
   const ici={lat:pos.coords.latitude,lng:pos.coords.longitude};
   const d=distanceM(ici,cible);
-  // Victoire (avec marge selon précision GPS)
-  if(d < Math.max(6, Math.min(12, pos.coords.accuracy*0.6))){ victoire(); return; }
-  const niv=NIVEAUX.find(n=>d<=n.max);
+
+  if(d < rayonVictoire(pos.coords.accuracy, difficulteChasse)){ tresorTrouve(); return; }
+
+  const niveaux=getNiveaux(difficulteChasse);
+  const niv=niveaux.find(n=>d<=n.max);
   document.body.style.background=niv.bg;
   const chasse=document.getElementById('chasse');
   chasse.className='ecran actif '+niv.classe;
   document.getElementById('emoji-temp').textContent=niv.emoji;
   document.getElementById('msg-temp').textContent=niv.msg;
-  // Tendance
+
   const t=document.getElementById('tendance');
-  if(distPrec!==null && Math.abs(d-distPrec)>2){
-    t.textContent = d<distPrec ? '↗ Ça chauffe !' : '↘ Ça refroidit…';
-  }
+  if(difficulteChasse!=='D'){
+    if(distPrec!==null && Math.abs(d-distPrec)>2){
+      t.textContent = d<distPrec ? '↗ Ça chauffe !' : '↘ Ça refroidit…';
+    }
+  }else{ t.textContent=''; }
   distPrec=d;
-  // Mode tricheur
+
   document.getElementById('distance').textContent = triche ? '🤫 '+Math.round(d)+' m' : '';
-  // Vibration quand ça brûle
+
+  // Bips : plus proche => plus rapide et plus aigu
+  intervalActuel = Math.max(120, Math.min(1400, d*5));
+  freqActuelle = Math.max(420, Math.min(1150, 1150 - d*3));
+
   if(d<20 && navigator.vibrate) navigator.vibrate(d<8?[100,50,100]:[60]);
-  // Particules
   if(niv.part && Math.random()<0.5) particule(niv.part);
 }
 function majMsg(emoji,msg,bg){
@@ -262,26 +458,55 @@ function majMsg(emoji,msg,bg){
 }
 function basculerTriche(){
   triche=!triche;
-  document.getElementById('btn-triche').textContent='👀 Mode tricheur : '+(triche?'ON':'OFF');
+  document.getElementById('btn-triche').textContent='👀 Mètres : '+(triche?'ON':'OFF');
   if(!triche) document.getElementById('distance').textContent='';
 }
 function abandonner(){
   if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  arreterBip();
   montrer('accueil');
 }
 
-// ---------- Victoire ----------
-function victoire(){
+// ================= Trésor trouvé =================
+function tresorTrouve(){
   gagne=true;
   if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
-  const sec=Math.round((Date.now()-debutChasse)/1000);
-  const min=Math.floor(sec/60);
-  document.getElementById('stats-victoire').textContent=
-    'Trésor déniché en '+(min>0?min+' min ':'')+(sec%60)+' s ! Ton flair est légendaire 🐕‍🦺';
+  arreterBip();
+  const sec=Math.round((Date.now()-debutTresor)/1000);
+  tempsTresors.push(sec);
+  if(navigator.vibrate) navigator.vibrate([150,60,150]);
+
+  if(indexChasse < pointsChasse.length-1){
+    document.getElementById('titre-etape').textContent =
+      pointsChasse.length>1 ? '🎉 Trésor '+(indexChasse+1)+' trouvé !' : '🎉 Trouvé !';
+    document.getElementById('temps-etape').textContent = 'En '+sec+' s. Direction le suivant !';
+    document.body.style.background='#FFD23F';
+    for(let i=0;i<25;i++) setTimeout(()=>confetti(),i*30);
+    montrer('etape');
+  }else{
+    victoireFinale();
+  }
+}
+function tresorSuivant(){
+  indexChasse++;
+  demarrerEtapeChasse();
+}
+
+// ================= Victoire finale =================
+function victoireFinale(){
+  const totalSec=Math.round((Date.now()-debutPartie)/1000);
+  const min=Math.floor(totalSec/60);
+  const nomsDiff={F:'🟢 Facile',N:'🟡 Normal',D:'🔴 Difficile'};
+  document.getElementById('stats-victoire').textContent =
+    pointsChasse.length+' trésor'+(pointsChasse.length>1?'s':'')+' trouvé'+(pointsChasse.length>1?'s':'')+
+    ' en '+(min>0?min+' min ':'')+(totalSec%60)+' s · '+nomsDiff[difficulteChasse]+
+    '\nTon flair est légendaire 🐕‍🦺';
+  document.getElementById('stats-victoire').style.whiteSpace='pre-line';
   document.body.style.background='#FFD23F';
   montrer('victoire');
   if(navigator.vibrate) navigator.vibrate([200,80,200,80,400]);
   for(let i=0;i<60;i++) setTimeout(()=>confetti(),i*40);
+  sauverHistorique(pointsChasse.length, totalSec, difficulteChasse);
 }
 function confetti(){
   const c=document.createElement('div');
@@ -301,6 +526,43 @@ function particule(em){
   document.body.appendChild(p);
   setTimeout(()=>p.remove(),4500);
 }
+
+// ================= Historique (localStorage) =================
+function sauverHistorique(nbTresors, totalSec, diff){
+  try{
+    const liste=JSON.parse(localStorage.getItem('cf_historique')||'[]');
+    liste.unshift({
+      date:new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}),
+      nbTresors, totalSec, diff
+    });
+    localStorage.setItem('cf_historique', JSON.stringify(liste.slice(0,20)));
+  }catch(e){}
+}
+function ouvrirHistorique(){
+  const cont=document.getElementById('liste-histo');
+  let liste=[];
+  try{ liste=JSON.parse(localStorage.getItem('cf_historique')||'[]'); }catch(e){}
+  const nomsDiff={F:'🟢 Facile',N:'🟡 Normal',D:'🔴 Difficile'};
+  if(liste.length===0){
+    cont.innerHTML='<p class="sous">Aucune partie enregistrée pour l\'instant. Va cacher un trésor ! 🕵️</p>';
+  }else{
+    cont.innerHTML=liste.map(p=>{
+      const min=Math.floor(p.totalSec/60);
+      const tempsTxt=(min>0?min+' min ':'')+(p.totalSec%60)+' s';
+      return '<div class="item-histo"><div class="d">'+p.date+'</div>'+
+        p.nbTresors+' trésor'+(p.nbTresors>1?'s':'')+' · '+tempsTxt+' · '+nomsDiff[p.diff]+'</div>';
+    }).join('');
+  }
+  montrer('historique');
+}
+function effacerHistorique(){
+  localStorage.removeItem('cf_historique');
+  ouvrirHistorique();
+}
+
+// ================= Init =================
+initChoixNombre();
+choisirDiff('N');
 </script>
 </body>
 </html>
